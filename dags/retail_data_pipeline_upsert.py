@@ -4,7 +4,6 @@ from airflow.providers.amazon.aws.operators.redshift_sql import RedshiftSQLOpera
 from airflow.utils.dates import days_ago
 from datetime import datetime, date, timedelta 
 import os
-sys.path.insert(0, '/opt/airflow/dags/current/dags')
 from read_file import read_txt_tuple
 from get_env import get_env
 from source.mysql_tasks.dag_tasks import check_and_create_redshift_table,extract_mysql_load_redshift

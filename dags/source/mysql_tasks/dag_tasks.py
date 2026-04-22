@@ -1,4 +1,7 @@
 from airflow.providers.postgres.hooks.postgres import PostgresHook
+import sys
+import os
+sys.path.insert(0, '/opt/airflow/dags/current/dags')
 from get_env import get_env
 from schema import table_schema
 from source.mysql_tasks.task_items import target_table_max_update_at
