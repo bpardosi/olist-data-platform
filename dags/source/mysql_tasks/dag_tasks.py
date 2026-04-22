@@ -40,12 +40,14 @@ def check_and_create_redshift_table (target_table, env, source_table) :
 def extract_mysql_load_redshift (source_table, target_table, timestamp_column, id_columns, env, **kwargs):
     # check for parameters
     dag_run_conf = kwargs.get('dag_run').conf if kwargs.get('dag_run') else {}
+    start_time_param = dag_run_conf.get('start_time', None)
+    end_time_param = dag_run_conf.get('end_time', None)
     # check target watermark
     max_timestamp = target_table_max_update_at
 
-    if dag_run_conf :
-        start_time = datetime.strptime(dag_run_conf.get('start_time', None),"%Y-%m-%d %H:%M:%S")
-        end_time = datetime.strptime(dag_run_conf.get('end_time', None),"%Y-%m-%d %H:%M:%S")
+    if start_time_param and end_time_param :
+        start_time = datetime.strptime(start_time_param,"%Y-%m-%d %H:%M:%S")
+        end_time = datetime.strptime(end_time_param,"%Y-%m-%d %H:%M:%S")
         if end_time < start_time :
             raise AirflowFailException("Parameter invalid : Start Time > End Time")    
     else :
