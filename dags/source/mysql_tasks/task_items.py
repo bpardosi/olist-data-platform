@@ -65,7 +65,10 @@ def extract_mysql_to_redshift (source_table,target_table, start_time, end_time, 
             table = f"{merge_staging_schema}.{merge_staging_table}",
             rows = rows_as_tuples ,
             target_fields = [desc[0] for desc in mycursor.description]
+            commit_every=1000
         )
+        count = hook.get_first(f"SELECT COUNT(*) FROM {merge_staging_schema}.{merge_staging_table}")
+        print(f"Row count in staging after batch {batch_number}: {count[0]}")
         batch_number += 1
     print(f"Completed loading {batch_number-1}")
     mycursor.close()
