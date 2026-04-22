@@ -1,0 +1,14 @@
+import os
+from dotenv import load_dotenv
+
+def get_env(env):
+    load_dotenv(f"dags/.env.{env}" , verbose=True, override=True)
+    environment = {
+        "MYSQL_RETAIL_CONNECTION_ID": os.getenv("MYSQL_RETAIL_CONNECTION_ID"),
+        "MYSQL_DATABASE" : os.getenv("MYSQL_DATABASE"),
+        "REDSHIFT_ANALYTICS_CONNECTION_ID": os.getenv("REDSHIFT_ANALYTICS_CONNECTION_ID"),
+        "REDSHIFT_ANALYTICS_SCHEMA": os.getenv("REDSHIFT_ANALYTICS_SCHEMA"),
+        "REDSHIFT_DATABASE": os.getenv("REDSHIFT_DATABASE"),
+        "REDSHIFT_MERGE_STAGING_SCHEMA" : os.getenv("REDSHIFT_MERGE_STAGING_SCHEMA")   
+    }
+    return environment
