@@ -59,11 +59,11 @@ def extract_mysql_to_redshift (source_table,target_table, start_time, end_time, 
         rows = mycursor.fetchmany(batch_size)
         if not rows:
             break
-        print(f"Sample row: {rows[0]}")
-        print(f"Columns: {[desc[0] for desc in mycursor.description]}")
+        columns = [desc[0] for desc in mycursor.description]
+        rows_as_tuples = [tuple(row[col] for col in columns) for row in rows]
         hook.insert_rows(
             table = f"{merge_staging_schema}.{merge_staging_table}",
-            rows = rows,
+            rows = rows_as_tuples ,
             target_fields = [desc[0] for desc in mycursor.description]
         )
         batch_number += 1
