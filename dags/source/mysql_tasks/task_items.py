@@ -49,7 +49,7 @@ def extract_mysql_to_redshift (source_table,target_table, start_time, end_time, 
     mydb, mycursor = create_mysql_db_connection(env)
     sql_extract_data = f"""SELECT * FROM {mysql_db}.{source_table} 
         WHERE {timestamp_column} between timestamp('{start_time}') and timestamp('{end_time}') 
-        ORDER BY {timestamp_column}"""
+        ORDER BY {timestamp_column} LIMIT 10 """
     mycursor.execute(sql_extract_data)
 
     batch_size = 5000
