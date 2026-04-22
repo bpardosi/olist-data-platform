@@ -56,7 +56,7 @@ for table in table_list :
     id_columns = table[2]
     env = active_env
     dag_id = f"retail_data_pipeline_table_{source_table}"
-    dag = DAG(
+    dag = DAG(dag_id,
         default_args = default_dag,
         schedule_interval = schedule,
         description = f"Pipeline data from mysql {source_table} to redshift {target_table}", 
