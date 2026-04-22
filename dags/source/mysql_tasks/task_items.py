@@ -1,6 +1,6 @@
 from connection import create_mysql_db_connection
 from airflow.providers.postgres.hooks.postgres import PostgresHook
-from source.mysql_tasks.schema import table_schema
+from dags.schema import table_schema
 from source.mysql_tasks.merge_sql import generate_merge_and_truncate_sql_and
 from get_env import get_env
 import os
