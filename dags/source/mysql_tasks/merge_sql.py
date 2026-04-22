@@ -20,7 +20,7 @@ def generate_merge_and_truncate_sql_and(columns, id_columns, target_table, stagi
     USING {staging_table} 
     ON {on_clause}
 
-    WHEN MATCHED AND {target_table}.updated_at < {staging_table}.updated_at THEN
+    WHEN MATCHED THEN
         UPDATE SET
             {update_clause}
 
