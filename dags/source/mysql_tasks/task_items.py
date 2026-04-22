@@ -64,7 +64,7 @@ def extract_mysql_to_redshift (source_table,target_table, start_time, end_time, 
         hook.insert_rows(
             table = f"{merge_staging_schema}.{merge_staging_table}",
             rows = rows_as_tuples ,
-            target_fields = [desc[0] for desc in mycursor.description]
+            target_fields = [desc[0] for desc in mycursor.description],
             commit_every=1000
         )
         count = hook.get_first(f"SELECT COUNT(*) FROM {merge_staging_schema}.{merge_staging_table}")
