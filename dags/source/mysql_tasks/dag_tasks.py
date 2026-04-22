@@ -2,7 +2,7 @@ from airflow.providers.postgres.hooks.postgres import PostgresHook
 import sys
 import os
 from get_env import get_env
-from dags.schema import table_schema
+from schema import table_schema
 from source.mysql_tasks.task_items import target_table_max_update_at
 from source.mysql_tasks.task_items import extract_mysql_to_redshift
 from airflow.exceptions import AirflowFailException
