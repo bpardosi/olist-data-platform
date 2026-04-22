@@ -3,9 +3,10 @@ from airflow.hooks.base import BaseHook
 from dotenv import load_dotenv
 import os
 
+base_dir = os.path.dirname(os.path.abspath(__file__))
 
 def create_mysql_db_connection (env) :
-    load_dotenv(f"/dags/.env.{env}" , verbose=True, override=True)
+    load_dotenv(os.path.join(base_dir, f".env.{env}"), verbose=True, override=True)
     conn = BaseHook.get_connection(os.getenv("MYSQL_RETAIL_CONNECTION_ID"))
     
     mydb = mysql.connector.connect(

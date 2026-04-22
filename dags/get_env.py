@@ -1,8 +1,9 @@
 import os
 from dotenv import load_dotenv
+base_dir = os.path.dirname(os.path.abspath(__file__))
 
 def get_env(env):
-    load_dotenv(f"dags/.env.{env}" , verbose=True, override=True)
+    load_dotenv(os.path.join(base_dir, f".env.{env}"), verbose=True, override=True)
     environment = {
         "MYSQL_RETAIL_CONNECTION_ID": os.getenv("MYSQL_RETAIL_CONNECTION_ID"),
         "MYSQL_DATABASE" : os.getenv("MYSQL_DATABASE"),
