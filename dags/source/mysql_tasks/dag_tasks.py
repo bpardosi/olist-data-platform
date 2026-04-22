@@ -43,7 +43,7 @@ def extract_mysql_load_redshift (source_table, target_table, timestamp_column, i
     start_time_param = dag_run_conf.get('start_time', None)
     end_time_param = dag_run_conf.get('end_time', None)
     # check target watermark
-    max_timestamp = target_table_max_update_at
+    max_timestamp = target_table_max_update_at(target_table, timestamp_column, env)
 
     if start_time_param and end_time_param :
         start_time = datetime.strptime(start_time_param,"%Y-%m-%d %H:%M:%S")

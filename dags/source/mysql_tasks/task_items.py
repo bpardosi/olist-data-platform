@@ -13,7 +13,7 @@ def target_table_max_update_at (target_table, timestamp_column, env) :
     conn_id =  environment["REDSHIFT_ANALYTICS_CONNECTION_ID"]
     redshift_schema = environment["REDSHIFT_ANALYTICS_SCHEMA"]
     hook = PostgresHook(postgres_conn_id=conn_id)
-    sql = f"""SELECT MAX({timestamp_column} FROM {redshift_schema}.{target_table})"""
+    sql = f"""SELECT MAX({timestamp_column}) FROM {redshift_schema}.{target_table}"""
     result = hook.get_first(sql)
     max_timestamp = result[0]
     if max_timestamp is None :
@@ -59,7 +59,7 @@ def extract_mysql_to_redshift (source_table,target_table, start_time, end_time, 
         rows = mycursor.fetchmany(batch_size)
         if not rows:
             break
-        hook.insert_row(
+        hook.insert_rows(
             table = f"{merge_staging_schema}.{merge_staging_table}",
             rows = rows,
             target_fields = [desc[0] for desc in mycursor.description]
