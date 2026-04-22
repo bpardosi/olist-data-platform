@@ -58,8 +58,8 @@ for table in table_list :
     dag_id = f"retail_data_pipeline_table_{source_table}"
     dag = DAG(dag_id,
         params = {
-            "start_time": Param(type="str", format = "date-time"),
-            "end_time": Param(type="str", format = "date-time")
+            "start_time": Param(None, type="str", format = "date-time"),
+            "end_time": Param(None, type="str", format = "date-time")
         },      
         default_args = default_dag,
         schedule_interval = schedule,
