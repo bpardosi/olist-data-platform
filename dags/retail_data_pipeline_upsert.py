@@ -10,7 +10,7 @@ from source.mysql_tasks.dag_tasks import check_and_create_redshift_table,extract
 
 active_env = 'prod'
 environment = get_env(active_env)
-filepath = f"{os.getcwd()}/dags/tables/retail_tables.txt"
+filepath = os.path.join(os.path.dirname(__file__), 'tables', 'retail_tables.txt')
 table_list = read_txt_tuple(filepath)
 
 default_dag = {
