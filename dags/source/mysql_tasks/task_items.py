@@ -61,14 +61,30 @@ def extract_mysql_to_redshift (source_table,target_table, start_time, end_time, 
             break
         columns = [desc[0] for desc in mycursor.description]
         rows_as_tuples = [tuple(row[col] for col in columns) for row in rows]
+        
+        # Use execute_values for bulk insert instead of insert_rows
+        conn = hook.get_conn()
+        cur = conn.cursor()
+        
+        placeholders = ','.join(['%s'] * len(columns))
+        insert_sql = f"INSERT INTO {merge_staging_schema}.{merge_staging_table} ({','.join(columns)}) VALUES ({placeholders})"
+        
+        cur.executemany(insert_sql, rows_as_tuples)
+        conn.commit()
+        cur.close()
+        
+        print(f"Batch {batch_number} inserted {len(rows_as_tuples)} rows")
+        
+        """"
+        columns = [desc[0] for desc in mycursor.description]
+        rows_as_tuples = [tuple(row[col] for col in columns) for row in rows]
         hook.insert_rows(
             table = f"{merge_staging_schema}.{merge_staging_table}",
             rows = rows_as_tuples ,
             target_fields = [desc[0] for desc in mycursor.description],
             commit_every=1000
         )
-        count = hook.get_first(f"SELECT COUNT(*) FROM {merge_staging_schema}.{merge_staging_table}")
-        print(f"Row count in staging after batch {batch_number}: {count[0]}")
+        """
         batch_number += 1
     print(f"Completed loading {batch_number-1}")
     mycursor.close()
