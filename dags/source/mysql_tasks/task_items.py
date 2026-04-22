@@ -6,6 +6,8 @@ from get_env import get_env
 import os
 import csv
 import datetime
+import logging
+logging.getLogger('airflow.providers.common.sql.hooks.sql').setLevel(logging.WARNING)
 
 
 def target_table_max_update_at (target_table, timestamp_column, env) :
@@ -49,10 +51,10 @@ def extract_mysql_to_redshift (source_table,target_table, start_time, end_time, 
     mydb, mycursor = create_mysql_db_connection(env)
     sql_extract_data = f"""SELECT * FROM {mysql_db}.{source_table} 
         WHERE {timestamp_column} between timestamp('{start_time}') and timestamp('{end_time}') 
-        ORDER BY {timestamp_column} LIMIT 10 """
+        ORDER BY {timestamp_column} """
     mycursor.execute(sql_extract_data)
 
-    batch_size = 5000
+    batch_size = 500
     batch_number = 1
     while True:
         print(f"Load batch {batch_number} with batch size {batch_size} to merging table")
@@ -101,5 +103,6 @@ def extract_mysql_to_redshift (source_table,target_table, start_time, end_time, 
     target_columns = [row[0] for row in hook.get_records(sql_target_columns)]
     sql_merge = generate_merge_and_truncate_sql_and(target_columns,id_columns,f"{redshift_schema}.{target_table}",f"{merge_staging_schema}.{merge_staging_table}")
     hook.run(sql_merge)
+    print(f"Complete loading data to {target_table}")
     return f"Complete loading data to {target_table}"
     
