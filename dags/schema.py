@@ -27,6 +27,8 @@ def table_schema(db, table, env) :
     'longblob': 'VARBYTE',
     'blob': 'VARBYTE',
     'mediumtext': 'VARCHAR(MAX)',
+    'decimal': 'DECIMAL(18,2)',
+    'numeric': 'DECIMAL(18,2)',
     # Add more mappings as needed
     }
 
