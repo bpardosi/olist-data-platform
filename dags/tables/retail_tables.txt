@@ -1,1 +1,8 @@
 ('orders','updated_at',['order_id'])
+('customers','updated_at',['customer_id'])
+('geolocation','updated_at',['id'])
+('order_items','updated_at',['order_id','order_item_id])
+('order_payments','updated_at',['order_id','payment_sequential'])
+('order_reviews','updated_at',['review_id','order_id'])
+('products','updated_at',['product_id'])
+('sellers','updated_at',['seller_id'])
