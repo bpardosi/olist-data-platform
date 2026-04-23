@@ -12,7 +12,7 @@ def get_env(env):
         "REDSHIFT_DATABASE": os.getenv("REDSHIFT_DATABASE"),
         "REDSHIFT_MERGE_STAGING_SCHEMA" : os.getenv("REDSHIFT_MERGE_STAGING_SCHEMA"),
         "S3_BUCKET" : os.getenv("S3_BUCKET"),
-        "AWS_DEFAULT" : os.getenv("AWS DEFAULT"),
+        "AWS_DEFAULT" : os.getenv("AWS_DEFAULT"),
         "IAM_ROLE" : os.getenv("IAM_ROLE")
     }
     return environment

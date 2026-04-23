@@ -133,7 +133,7 @@ def extract_mysql_to_redshift (source_table,target_table, start_time, end_time, 
             s3_hook.delete_objects(bucket=s3_bucket,keys=s3_key)         
         except Exception as e:
             print("error: ", e)
-            raise AirflowException(f"Can not COPY from S3 to Redshift: {e}") 
+            raise AirflowException(f"Can not COPY from S3 to Redshift") 
          
         # Merge staging to target
         try:
@@ -157,7 +157,7 @@ def extract_mysql_to_redshift (source_table,target_table, start_time, end_time, 
             hook.run(f"TRUNCATE {merge_staging_schema}.{merge_staging_table};")
         except Exception as e:
             print("error: ", e)
-            raise AirflowException(f"Can not merge staging to target: {e}")
+            raise AirflowException(f"Can not merge staging to target")
         
         return f"Complete loading {total_rows} rows to {target_table}"
 
