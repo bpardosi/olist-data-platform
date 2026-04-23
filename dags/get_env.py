@@ -10,6 +10,8 @@ def get_env(env):
         "REDSHIFT_ANALYTICS_CONNECTION_ID": os.getenv("REDSHIFT_ANALYTICS_CONNECTION_ID"),
         "REDSHIFT_ANALYTICS_SCHEMA": os.getenv("REDSHIFT_ANALYTICS_SCHEMA"),
         "REDSHIFT_DATABASE": os.getenv("REDSHIFT_DATABASE"),
-        "REDSHIFT_MERGE_STAGING_SCHEMA" : os.getenv("REDSHIFT_MERGE_STAGING_SCHEMA")   
+        "REDSHIFT_MERGE_STAGING_SCHEMA" : os.getenv("REDSHIFT_MERGE_STAGING_SCHEMA"),
+        "S3_BUCKET" : os.getenv("S3_BUCKET"),
+        "IAM_ROLE" : os.getenv("IAM_ROLE")
     }
     return environment
