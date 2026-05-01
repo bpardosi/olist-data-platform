@@ -1,0 +1,23 @@
+﻿# Environment files
+.env
+.env.prod
+.env.stg
+*.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# dbt
+dbt/target/
+dbt/logs/
+dbt/.user.yml
+
+# Logs
+*.log
+debug.log
+
+# OS
+.DS_Store
+Thumbs.db
