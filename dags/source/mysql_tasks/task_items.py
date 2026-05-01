@@ -27,6 +27,17 @@ def target_table_max_update_at (target_table, timestamp_column, env) :
     print(f"Max timestamp is {max_timestamp.strftime("%Y-%m-%d %H:%M:%S")}")
     return max_timestamp
 
+def check_current_record_number (target_table, env) :
+    environment = get_env(env)
+    conn_id =  environment["REDSHIFT_ANALYTICS_CONNECTION_ID"]
+    redshift_schema = environment["REDSHIFT_ANALYTICS_SCHEMA"]
+    hook = PostgresHook(postgres_conn_id=conn_id)
+    sql = f"""SELECT COUNT(*) FROM {redshift_schema}.{target_table}"""
+    result = hook.get_first(sql)
+    num_of_records = result[0]
+    print(f"There are {num_of_records} records")
+    return num_of_records
+
 def extract_mysql_to_redshift (source_table,target_table, start_time, end_time, timestamp_column, id_columns, env) :
     environment = get_env(env)
     
@@ -162,4 +173,88 @@ def extract_mysql_to_redshift (source_table,target_table, start_time, end_time, 
         return f"Complete loading {total_rows} rows to {target_table}"
 
     return f"Loadig data completed"
+
+def extract_mysql_to_redshift_truncate (source_table, target_table,  id_columns, env) :
+    environment = get_env(env)
+
+    # for redshift conn
+    conn_id =  environment["REDSHIFT_ANALYTICS_CONNECTION_ID"]
+    redshift_schema = environment["REDSHIFT_ANALYTICS_SCHEMA"]
+    hook = PostgresHook(postgres_conn_id=conn_id)
     
+    # for mysql conn
+    mysql_db = environment["MYSQL_DATABASE"] 
+    mysql_conn_id = environment["MYSQL_RETAIL_CONNECTION_ID"]
+
+    # get data update from mysql
+    ordering_ids = ",".join([id for id in id_columns])
+    try :
+        hook_mysq = MySqlHook(mysql_conn_id=mysql_conn_id)
+        conn_mysql = hook_mysq.get_conn()
+        cursor = conn_mysql.cursor()
+        cursor.execute(f"""SELECT * FROM {mysql_db}.{source_table} 
+                ORDER BY {ordering_ids} 
+                """
+                )
+        rows = cursor.fetchall()
+        columns = [desc[0] for desc in cursor.description]
+        cursor.close()
+        conn_mysql.close()
+        total_rows = len(rows)
+        print(f"Total rows to process: {total_rows}")
+    except Exception as e:
+        print("error: ",e) 
+        raise AirflowException(f"Can not get data from source") 
+    
+    # Main data processing  
+    if total_rows==0 :
+        print("No rows to process") 
+    else :
+        folder = f"/tmp/pipeline_staging_{env}"
+        try :
+            os.makedirs(folder, exist_ok=True)
+            filepath = f"{folder}/{source_table}.csv"
+            with open(filepath, 'w', newline='') as f:
+                writer = csv.writer(f, quoting=csv.QUOTE_NONNUMERIC)
+                writer.writerow(columns)
+                writer.writerows(rows)
+                print(f"Saved {total_rows} rows to {filepath}")
+        except Exception as e:
+            print("error: ",e) 
+            raise AirflowException(f"Can not create csv file") 
+
+        # upload csvv to s3
+        s3_bucket = environment["S3_BUCKET"]
+        aws_conn_id = environment["AWS_DEFAULT"]
+        try:
+            s3_hook = S3Hook(aws_conn_id=aws_conn_id)
+            s3_key = f"{env}/{target_table}_to_merge.csv"
+            s3_hook.load_file(
+                filename=filepath,
+                key=s3_key,
+                bucket_name=s3_bucket,
+                replace=True
+            )
+            print(f"Uploaded to s3://{s3_bucket}/{s3_key}")
+            os.remove(filepath)
+            print(f"Local file cleaned up")
+        except Exception as e:
+            print("error: ", e)
+            raise AirflowException(f"Can not upload to S3")            
+        # truncate table
+        try:
+            iam_role = environment["IAM_ROLE"]
+            copy_sql = f"""
+                TRUNCATE {redshift_schema}.{target_table};
+                COPY {redshift_schema}.{target_table}
+                FROM 's3://{s3_bucket}/{s3_key}'
+                IAM_ROLE '{iam_role}'
+                CSV
+                IGNOREHEADER 1
+                BLANKSASNULL
+                EMPTYASNULL;
+            """
+        except Exception as e:
+            print("error: ", e)
+            raise AirflowException(f"Load Truncate {redshift_schema}.{target_table} error ") 
+    return f"Task completed"

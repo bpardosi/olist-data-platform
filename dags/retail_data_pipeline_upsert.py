@@ -16,7 +16,7 @@ table_list = read_txt_tuple(filepath)
 default_dag = {
     "owner": "Boylan Pardosi",
     "start_date" : days_ago(1),
-    "email": ["edbottest4@gmail.com"],
+    "email": ["boypardosi@gmail.com"],
     "email_on_failure": True,
     "email_on_entry": True,
     "retries":1,
@@ -41,9 +41,6 @@ def create_dag(dag, source_table, target_table, timestamp_column, env, id_column
             op_kwargs= {"target_table" : target_table, "source_table" : source_table , "timestamp_column" : timestamp_column,
                         "id_columns": id_columns, "env": env}
             )
-
-
-        # TODO: complete task
 
         create_table >> extract_and_load 
        

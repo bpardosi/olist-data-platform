@@ -3,8 +3,7 @@ import sys
 import os
 from get_env import get_env
 from schema import table_schema
-from source.mysql_tasks.task_items import target_table_max_update_at
-from source.mysql_tasks.task_items import extract_mysql_to_redshift
+from source.mysql_tasks.task_items import target_table_max_update_at,extract_mysql_to_redshift,check_current_record_number,extract_mysql_to_redshift_truncate
 from airflow.exceptions import AirflowFailException
 from datetime import datetime
 
@@ -57,6 +56,14 @@ def extract_mysql_load_redshift (source_table, target_table, timestamp_column, i
     print(f"Extract and load data with time range {start_time} to {end_time}..")
 
     extract_mysql_to_redshift(source_table,target_table,start_time,end_time,timestamp_column,id_columns,env)
+
+
+def extract_mysql_load_redshift_truncate (source_table, target_table, id_columns, env, **kwargs):
+    # check current records 
+    check_current_record_number (target_table, env)
+    
+    # extract load with truncate
+    extract_mysql_to_redshift_truncate (source_table, target_table,  id_columns, env)
 
 
 
