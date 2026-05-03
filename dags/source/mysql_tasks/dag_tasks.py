@@ -51,7 +51,7 @@ def extract_mysql_load_redshift (source_table, target_table, timestamp_column, i
             raise AirflowFailException("Parameter invalid : Start Time > End Time")    
     else :
         start_time = max_timestamp
-        end_time = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+        end_time = datetime.now().replace(hour=23, minute=59, second=59, microsecond=0)
         
     print(f"Extract and load data with time range {start_time} to {end_time}..")
 
