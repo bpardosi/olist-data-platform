@@ -254,6 +254,9 @@ def extract_mysql_to_redshift_truncate (source_table, target_table,  id_columns,
                 BLANKSASNULL
                 EMPTYASNULL;
             """
+            hook.run(copy_sql)
+            print(f"COPY completed to {redshift_schema}.{target_table}")
+            s3_hook.delete_objects(bucket=s3_bucket,keys=s3_key) 
         except Exception as e:
             print("error: ", e)
             raise AirflowException(f"Load Truncate {redshift_schema}.{target_table} error ") 
