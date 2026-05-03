@@ -6,21 +6,38 @@ from datetime import datetime, timedelta
 
 fake = Faker('pt_BR')  # Brazilian locale to match Olist dataset
 
-def get_connection():
-    return mysql.connector.connect(
-        host=host,
-        port=port,
-        user=user,
-        password=password,
-        database=database
-    )
+# Daily volume ranges by day of week (matching Kaggle historical pattern)
+# DAYOFWEEK in MySQL: 1=Sunday, 2=Monday, ..., 7=Saturday
+DAILY_VOLUME = {
+    0: (100, 250),  # Monday    (lowest)
+    1: (115, 265),  # Tuesday
+    2: (150, 300),  # Wednesday (peak)
+    3: (145, 295),  # Thursday
+    4: (140, 290),  # Friday
+    5: (130, 280),  # Saturday
+    6: (130, 270),  # Sunday
+}
 
-def generate_orders(execution_date: str, host: str, port: int, 
-                    user: str, password: str, database: str, num_orders: int = 50):
-    
-    fake.seed_instance(int(execution_date.replace('-', '')))  # idempotent
-    random.seed(int(execution_date.replace('-', '')))
-    
+def get_daily_num_orders(execution_date: datetime, seed: int) -> int:
+    """Return a seeded random order count based on day of week."""
+    day_of_week = execution_date.weekday()  # 0=Monday, 6=Sunday
+    low, high = DAILY_VOLUME[day_of_week]
+    rng = random.Random(seed)
+    return rng.randint(low, high)
+
+def generate_orders(execution_date: str, host: str, port: int,
+                    user: str, password: str, database: str, num_orders: int = None):
+
+    seed = int(execution_date.replace('-', ''))
+    fake.seed_instance(seed)
+    random.seed(seed)
+
+    exec_date = datetime.strptime(execution_date, '%Y-%m-%d')
+
+    # Use dynamic volume if num_orders not explicitly passed
+    if num_orders is None:
+        num_orders = get_daily_num_orders(exec_date, seed)
+
     conn = mysql.connector.connect(
         host=host,
         port=port,
@@ -29,8 +46,6 @@ def generate_orders(execution_date: str, host: str, port: int,
         database=database
     )
     cursor = conn.cursor()
-
-    exec_date = datetime.strptime(execution_date, '%Y-%m-%d')
 
     for _ in range(num_orders):
         # Generate customer
@@ -66,11 +81,11 @@ def generate_orders(execution_date: str, host: str, port: int,
 
         # Generate order items (1-3 items per order)
         num_items = random.randint(1, 3)
-        
+
         # Get random existing product and seller
         cursor.execute("SELECT product_id FROM products ORDER BY RAND() LIMIT %s", (num_items,))
         product_ids = [row[0] for row in cursor.fetchall()]
-        
+
         cursor.execute("SELECT seller_id FROM sellers ORDER BY RAND() LIMIT 1")
         seller_id = cursor.fetchone()[0]
 
@@ -109,7 +124,7 @@ def generate_orders(execution_date: str, host: str, port: int,
             (review_id, order_id, review_score, review_comment_title,
              review_comment_message, review_creation_date, review_answer_timestamp)
             VALUES (%s, %s, %s, %s, %s, %s, %s)
-        """, (review_id, order_id, review_score, 
+        """, (review_id, order_id, review_score,
               fake.sentence(nb_words=3)[:100],
               fake.sentence(nb_words=10),
               review_date, review_answer))
@@ -123,11 +138,10 @@ def generate_orders(execution_date: str, host: str, port: int,
 if __name__ == "__main__":
     # For testing locally
     generate_orders(
-        execution_date='2024-01-01',
+        execution_date='2026-05-03',
         host='localhost',
         port=3306,
         user='oltp_user',
         password='OltpStr0ng@2024!',
-        database='oltp_db',
-        num_orders=50
+        database='oltp_db'
     )
